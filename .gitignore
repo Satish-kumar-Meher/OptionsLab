@@ -3,3 +3,5 @@ node_modules
 out
 di.envst
 env
+dev.env
+dist

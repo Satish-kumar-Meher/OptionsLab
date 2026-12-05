@@ -1,9 +1,8 @@
 import { lazy, Suspense, useState } from 'react'
 import { Calculator, Lightbulb } from 'lucide-react'
-import { Badge, Segmented, cn } from '@/components/ui'
+import { Segmented, cn } from '@/components/ui'
 import { Visual } from './Visual'
 import type { CalcRef, ModuleLesson, NineSteps, TopicLesson } from '@/data/topicLessonTypes'
-import { studyMethod } from '@/data/roadmap'
 
 export type Lang = 'en' | 'hi' | 'both'
 const LANG_KEY = 'strikewick.lang.v1'
@@ -75,29 +74,16 @@ export function TopicCard({ n, heading, t, lang }: { n: number; heading: string;
 }
 
 export function Steps({ s, lang }: { s: NineSteps; lang: Lang }) {
-  const item = (i: number, body: React.ReactNode) => (
-    <li key={i} className="rounded-2xl border border-line bg-surface/50 p-5 sm:p-6">
-      <div className="flex items-baseline gap-3"><span className="num text-[0.8rem] text-gold">{String(i + 1).padStart(2, '0')}</span><h3 className="font-display text-[1.1rem] font-semibold text-fg">{studyMethod[i]?.k}</h3></div>
+  const item = (n: number, title: string, body: React.ReactNode) => (
+    <li key={title} className="rounded-2xl border border-line bg-surface/50 p-5 sm:p-6">
+      <div className="flex items-baseline gap-3"><span className="num text-[0.8rem] text-gold">{String(n).padStart(2, '0')}</span><h3 className="font-display text-[1.1rem] font-semibold text-fg">{title}</h3></div>
       <div className="mt-3 space-y-3 text-[0.95rem] leading-[1.7] text-fg-2">{body}</div>
     </li>
   )
   return (
     <ol className="space-y-4">
-      {item(0, <>{lang !== 'hi' && <p>{s.concept}</p>}{lang !== 'en' && <p className="text-fg">{s.conceptHi}</p>}</>)}
-      {item(1, <p>{s.mechanism}</p>)}
-      {item(2, <><p className="font-medium text-fg">{s.example.title}</p><p className="whitespace-pre-line">{s.example.text}</p></>)}
-      {item(3, <Visual spec={s.chart} />)}
-      {item(4, <p>{s.optionChain}</p>)}
-      {item(5, <p>{s.psychology}</p>)}
-      {item(6, <div className="grid gap-3 sm:grid-cols-3">
-        {([['Bullish', s.scenarios.bullish, 'bull'], ['Bearish', s.scenarios.bearish, 'bear'], ['Sideways', s.scenarios.sideways, 'ice']] as const).map(([h, b, tone]) => (
-          <div key={h} className="rounded-xl border border-line bg-bg-2/60 p-4"><Badge tone={tone}>{h === 'Bullish' ? '▲ ' : h === 'Bearish' ? '▼ ' : '◆ '}{h}</Badge><p className="mt-2 text-[0.88rem] leading-relaxed">{b}</p></div>
-        ))}
-      </div>)}
-      {item(7, <ul className="space-y-3">{s.practice.map((p) => (
-        <li key={p.q}><details className="group rounded-xl border border-line bg-bg-2/50 p-4"><summary className="cursor-pointer list-none text-[0.95rem] font-medium text-fg marker:hidden">{p.q}</summary><p className="mt-3 whitespace-pre-line border-t border-line pt-3 text-[0.9rem]">{p.a}</p></details></li>
-      ))}</ul>)}
-      {item(8, <p className="rounded-xl border border-gold/25 bg-gold/[0.06] p-4 text-fg">{s.assignment}</p>)}
+      {item(1, 'Concept', <>{lang !== 'hi' && <p>{s.concept}</p>}{lang !== 'en' && <p className="text-fg">{s.conceptHi}</p>}</>)}
+      {item(2, 'Example', <><p className="font-medium text-fg">{s.example.title}</p><p className="whitespace-pre-line">{s.example.text}</p></>)}
     </ol>
   )
 }

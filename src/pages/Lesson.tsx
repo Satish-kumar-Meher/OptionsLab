@@ -8,7 +8,6 @@ import { counts, getLevelOfModule, getModule, levelBlurbs, levelTools, neighbors
 import { lessons } from '@/data/lessons'
 import { topicHeadings, useTopicLesson } from '@/data/topicLessonLoader'
 import { LangSwitch, loadLang, ModuleTools, saveLang, Steps, TopicCard, type Lang } from '@/components/lesson/TopicLessons'
-import { studyMethod } from '@/data/roadmap'
 import { useProgress } from '@/lib/progress'
 
 export default function Lesson() {
@@ -23,8 +22,8 @@ export default function Lesson() {
   const L = m ? getLevelOfModule(moduleId) : undefined
   const { prev, next } = neighbors(moduleId)
   const toc = useMemo(() => {
-    const extra: string[][] = ml ? [['nine-steps', 'Nine-step lesson'], ['topic-lessons', 'Topic-by-topic lessons'], ...(ml.tools?.length ? [['module-tools', 'Tools for this module']] : [])] : []
-    if (!lesson) return [...extra, ['outline', 'Module outline'], ...(ml ? [] : [['method', 'How to study it']]), ['practise', 'Practise']]
+    const extra: string[][] = ml ? [['concept-example', 'Concept & example'], ['topic-lessons', 'Topic-by-topic lessons'], ...(ml.tools?.length ? [['module-tools', 'Tools for this module']] : [])] : []
+    if (!lesson) return [...extra, ['outline', 'Module outline'], ['practise', 'Practise']]
     return [['summary', 'Overview'], ['objectives', 'Objectives'], ['concepts', 'Key concepts'], lesson.formulas?.length && ['formulas', 'Formulas'], lesson.examples?.length && ['examples', 'Worked examples'], lesson.scenarios && ['scenarios', 'Three scenarios'], lesson.chain && ['chain', 'Option-chain example'], lesson.pitfalls?.length && ['pitfalls', 'Common mistakes'], ['practice', 'Practice questions'], ['assignment', 'Assignment'], ...extra, ['topics', 'Curriculum topics']].filter(Boolean) as string[][]
   }, [lesson, ml])
   if (!m || !L) return <Navigate to="/curriculum" replace />
@@ -35,7 +34,7 @@ export default function Lesson() {
 
   const topicBlocks = ml && (
     <>
-      <Section id="nine-steps" eyebrow="The nine-step method" title="Concept to assignment"><Steps s={ml.steps} lang={lang} /></Section>
+      <section id="concept-example" aria-label="Concept and example" className="scroll-mt-28 border-t border-line py-10 first:border-t-0 first:pt-0"><Steps s={ml.steps} lang={lang} /></section>
       <Section id="topic-lessons" eyebrow="Every topic explained" title="Topic-by-topic lessons">
         <nav aria-label="Jump to topic" className="mb-6 flex flex-wrap gap-2">{headings.map((_, i) => <a key={i} href={`#topic-${i + 1}`} onClick={(e) => { e.preventDefault(); document.getElementById(`topic-${i + 1}`)?.scrollIntoView({ behavior: 'smooth' }) }} className="num inline-flex size-9 items-center justify-center rounded-full border border-line text-[0.8rem] text-fg-2 transition-colors hover:border-gold/60 hover:text-fg">{i + 1}</a>)}</nav>
         <div className="space-y-6">{headings.map((h, i) => <TopicCard key={i} n={i + 1} heading={h} t={ml.topics.find((x) => x.t === i + 1)} lang={lang} />)}</div>
@@ -85,9 +84,6 @@ export default function Lesson() {
               <>
                 {topicBlocks}
                 <Section id="outline" eyebrow="Straight from the curriculum" title={`Module ${m.id} outline`}><ModuleBody m={m} done={complete} onToggle={() => toggle(m.id)} /></Section>
-                {!ml && <Section id="method" eyebrow="Study method" title="Work through it in nine steps">
-                  <ol className="grid gap-3 sm:grid-cols-2">{studyMethod.map((s, i) => <li key={s.k} className="flex gap-4 rounded-2xl border border-line bg-surface/50 p-4"><span className="num text-[0.78rem] text-gold">{String(i + 1).padStart(2, '0')}</span><span><span className="block font-medium text-fg">{s.k}</span><span className="text-[0.86rem] leading-snug text-fg-2">{s.v}</span></span></li>)}</ol>
-                </Section>}
                 <Section id="practise" eyebrow="Hands-on" title="Practise it">
                   {tools.length ? <ul className="grid gap-3 sm:grid-cols-2">{tools.map((t) => <li key={t.to}><Link to={t.to} className="flex items-center justify-between gap-3 rounded-2xl border border-line bg-surface/60 p-5 text-[0.95rem] text-fg transition-colors hover:border-line-strong"><span className="flex items-center gap-3"><FlaskConical className="size-4 text-gold" />{t.label}</span><ArrowRight className="size-4 text-fg-3" /></Link></li>)}</ul> : <p className="text-[0.95rem] leading-relaxed text-fg-2">Take each topic above and write one sentence on how it would change your reading of an option chain. If you cannot, revisit the module before moving on — and note it in your <Link to="/risk#journal" className="text-fg underline underline-offset-4">trade journal</Link>.</p>}
                 </Section>
